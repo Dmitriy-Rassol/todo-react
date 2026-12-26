@@ -1,9 +1,13 @@
+import type { Ref } from "react";
 import { ToDoItem } from "./ToDoItem";
+
 interface Props {
   tasks: Task[];
   onDeleteTaskButtonClick(taskId: string): void;
   onTaskCompleteChange(taskId: string, isDone: boolean): void;
   filteredTasks: Task[] | null;
+  firstRefIncomplete: Ref<HTMLLIElement>;
+  firstIncompletetaskId: string | undefined;
 }
 
 type Task = {
@@ -17,7 +21,10 @@ export const ToDoList = (props: Props) => {
     tasks = [],
     onDeleteTaskButtonClick,
     onTaskCompleteChange,
+    firstRefIncomplete,
+    firstIncompletetaskId,
     filteredTasks,
+    
   } = props;
 
   if (!tasks.length) {
@@ -42,6 +49,7 @@ export const ToDoList = (props: Props) => {
         <ToDoItem
           key={task.id}
           {...task}
+          ref={task.id === firstIncompletetaskId ? firstRefIncomplete : null}
           className="todo__item "
           onDeleteTaskButtonClick={onDeleteTaskButtonClick}
           onTaskCompleteChange={onTaskCompleteChange}

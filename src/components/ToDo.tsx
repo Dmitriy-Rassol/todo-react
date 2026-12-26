@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AddTaskForm } from "./AddTaskForm";
 import { SearchTaskForm } from "./SearchTaskForm";
 import { ToDoInfo } from "./ToDoInfo";
 import { ToDoList } from "./ToDoList";
+import { Button } from "./Button";
 
 type Task = {
   id: string;
@@ -13,7 +14,6 @@ type Task = {
 export const ToDo = () => {
   const [tasks, setTasks] = useState<Task[]>(() => {
     const savedTasks = localStorage.getItem("tasks");
-
     return savedTasks
       ? JSON.parse(savedTasks)
       : [
@@ -23,9 +23,13 @@ export const ToDo = () => {
           { id: "task-4", title: "Vue", isDone: true },
         ];
   });
-
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const newTaskInputRef = useRef<HTMLInputElement | null>(null);
+  const firstRefIncomplete = useRef<HTMLLIElement>(null);
+  const firstIncompletetaskId: string | undefined = tasks.find(
+    ({ isDone }) => !isDone,
+  )?.id;
 
   const deleteAllTasks = () => {
     const isConfirm = confirm("Удаляем?");
@@ -61,12 +65,18 @@ export const ToDo = () => {
 
       setTasks([...tasks, newTask]);
       setNewTaskTitle("");
+      setSearchQuery("");
+      newTaskInputRef.current?.focus();
     }
   };
 
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks));
   }, [tasks]);
+
+  useEffect(() => {
+    newTaskInputRef.current?.focus();
+  }, []);
 
   const clearSearchQuery: string = searchQuery.trim().toLowerCase();
   const filteredTasks: Task[] | null =
@@ -83,6 +93,7 @@ export const ToDo = () => {
         addTask={addTask}
         newTaskTitle={newTaskTitle}
         setNewTaskTitle={setNewTaskTitle}
+        newTaskInputRef={newTaskInputRef}
       />
       <SearchTaskForm
         searchQuery={searchQuery}
@@ -93,9 +104,22 @@ export const ToDo = () => {
         done={tasks.filter((task: Task) => task.isDone).length}
         onDeleteallButtonClick={deleteAllTasks}
       />
+      <Button
+        type="button"
+        onClick={() => {
+          firstRefIncomplete.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+        }}
+      >
+        Показать первую невыполненную задачу
+      </Button>
       <ToDoList
         tasks={tasks}
         filteredTasks={filteredTasks}
+        firstRefIncomplete={firstRefIncomplete}
+        firstIncompletetaskId={firstIncompletetaskId}
         onDeleteTaskButtonClick={deleteTask}
         onTaskCompleteChange={toogleTaskId}
       />

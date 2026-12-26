@@ -1,4 +1,4 @@
-import type { FormEventHandler } from "react";
+import type { FormEventHandler, Ref } from "react";
 
 interface Props {
   id: string | undefined;
@@ -7,10 +7,11 @@ interface Props {
   className: string;
   onInput?: FormEventHandler<HTMLInputElement>;
   value?: string;
+  ref?: Ref<HTMLInputElement>;
 }
 
 export const Field = (props: Props) => {
-  const { id, label, type = "text", className, onInput, value } = props;
+  const { id, label, type = "text", className, onInput, value, ref } = props;
   return (
     <div className={`${className} field`}>
       <label className="field__label" htmlFor={id}>
@@ -24,6 +25,7 @@ export const Field = (props: Props) => {
         type={type}
         value={value}
         onInput={onInput}
+        ref={ref}
       />
     </div>
   );

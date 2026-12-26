@@ -1,4 +1,4 @@
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, Ref } from "react";
 
 interface Props {
   id: string;
@@ -6,7 +6,8 @@ interface Props {
   isDone: boolean;
   className: string;
   onDeleteTaskButtonClick(taskId: string): void;
-  onTaskCompleteChange(taskId: string, isDone:boolean): void;
+  onTaskCompleteChange(taskId: string, isDone: boolean): void;
+  ref?: Ref<HTMLLIElement>;
 }
 
 export const ToDoItem = (props: Props) => {
@@ -17,17 +18,18 @@ export const ToDoItem = (props: Props) => {
     className = "",
     onDeleteTaskButtonClick,
     onTaskCompleteChange,
+    ref,
   } = props;
   return (
     <>
       {" "}
-      <li className={`todo-item ${className}`}>
+      <li className={`todo-item ${className}`} ref={ref}>
         <input
           className="todo-item__checkbox"
           id={id}
           type="checkbox"
           checked={isDone}
-          onChange={({target}: ChangeEvent<HTMLInputElement>) =>
+          onChange={({ target }: ChangeEvent<HTMLInputElement>) =>
             onTaskCompleteChange(id, target.checked)
           }
         />
